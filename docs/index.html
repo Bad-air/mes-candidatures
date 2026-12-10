@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Candidatures">
+<title>Mes candidatures</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<style>
+:root{--fond:#f5f6fa;--carte:#fff;--texte:#1d2130;--doux:#6b7280;--ligne:#e5e7eb;--accent:#2563eb;--accent-doux:#e8efff;--mauvais:#dc2626}
+@media(prefers-color-scheme:dark){:root{--fond:#0f1117;--carte:#181b24;--texte:#e7e9f0;--doux:#9aa3b5;--ligne:#2a2f3c;--accent:#6b9bff;--accent-doux:#1d2740;--mauvais:#f87171}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fond);color:var(--texte);font-size:16px;display:flex;flex-direction:column}
+header{padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;background:var(--carte);border-bottom:1px solid var(--ligne);display:flex;align-items:center;gap:10px}
+header h1{font-size:20px;flex:1}
+main{flex:1;overflow:auto;position:relative}
+nav{display:flex;background:var(--carte);border-top:1px solid var(--ligne);padding-bottom:env(safe-area-inset-bottom)}
+nav button{all:unset;flex:1;text-align:center;padding:8px 0 6px;font-size:11px;color:var(--doux);position:relative}
+nav button b{display:block;font-size:22px;font-weight:400}
+nav button.on{color:var(--accent)}
+.badge{position:absolute;top:4px;left:55%;background:var(--mauvais);color:#fff;border-radius:999px;font-size:10px;padding:0 5px;font-weight:700}
+.cache{display:none!important}
+.page{padding:14px}
+.champ{display:block;font-size:13px;color:var(--doux);margin-top:12px}
+input,textarea,select{width:100%;font:inherit;color:var(--texte);background:var(--carte);border:1px solid var(--ligne);border-radius:12px;padding:12px;margin-top:4px}
+.btn{all:unset;box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;gap:6px;padding:12px 16px;border-radius:12px;background:var(--carte);border:1px solid var(--ligne);font-weight:600;cursor:pointer}
+.btn.prim{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.plein{width:100%;margin-top:12px}
+.carte{background:var(--carte);border:1px solid var(--ligne);border-radius:16px;padding:16px;margin-bottom:12px}
+.sous{color:var(--doux);font-size:14px;margin-top:4px}
+.conv{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--ligne);background:var(--carte)}
+.avatar{width:50px;height:50px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af)}
+.avatar.petit{width:34px;height:34px;font-size:13px}
+.conv .nom{font-weight:600}.conv .dernier{font-size:14px;color:var(--doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv.nonlu .nom,.conv.nonlu .dernier{font-weight:700;color:var(--texte)}
+.pastille{margin-left:auto;background:var(--accent);color:#fff;border-radius:999px;font-size:12px;padding:2px 8px;font-weight:700}
+#fil{display:flex;flex-direction:column;gap:4px;padding:14px 12px 90px}
+.bulle{max-width:78%;padding:9px 14px;border-radius:20px;white-space:pre-wrap;word-wrap:break-word;line-height:1.35}
+.bulle.moi{align-self:flex-end;background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;border-bottom-right-radius:6px}
+.bulle.lui{align-self:flex-start;background:var(--carte);border:1px solid var(--ligne);border-bottom-left-radius:6px}
+.bulle.media{padding:2px;background:none!important;border:none!important}
+.sticker{font-size:58px;line-height:1.1;background:none!important;border:none!important;padding:2px!important}
+.gif{max-width:230px;border-radius:14px;display:block}
+.carte-offre{white-space:normal;background:var(--carte);color:var(--texte);border:1px solid var(--ligne);border-radius:14px;padding:12px}
+.jour{align-self:center;font-size:11px;color:var(--doux);margin:10px 0 4px}
+.saisie{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));background:var(--carte);border-top:1px solid var(--ligne);padding:8px;display:flex;gap:6px;align-items:flex-end}
+.saisie textarea{margin:0;border-radius:22px;padding:10px 14px;min-height:42px;max-height:120px;resize:none}
+.outil{all:unset;font-size:22px;padding:6px}
+.panneau{position:fixed;left:0;right:0;bottom:calc(116px + env(safe-area-inset-bottom));background:var(--carte);border-top:1px solid var(--ligne);padding:10px;max-height:40vh;overflow:auto}
+.stk{font-size:32px;padding:4px;display:inline-block}
+.ligne-ent{padding:12px 16px;border-bottom:1px solid var(--ligne);background:var(--carte)}
+.ligne-ent b{display:block}.ligne-ent span{font-size:14px;color:var(--doux)}
+#toast{position:fixed;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;max-width:90vw;z-index:50}
+#toast.on{opacity:1}
+.retour{all:unset;color:var(--accent);font-size:26px;padding:0 6px}
+</style>
+</head>
+<body>
+<header><button class="retour cache" id="retour">‹</button><div class="avatar petit cache" id="tete-avatar"></div><h1 id="titre">Messages</h1><button class="btn cache" id="btn-nouveau" style="padding:8px 12px">✏️</button></header>
+<main>
+  <!-- connexion -->
+  <section class="page cache" id="p-connexion">
+    <div class="carte"><h2>Bienvenue 👋</h2>
+      <div class="sous">Connecte-toi avec le même pseudo et mot de passe que sur l'appli du PC, ou crée ton compte.</div>
+      <label class="champ">Pseudo<input id="c-pseudo" autocomplete="username" maxlength="30" autocapitalize="off"></label>
+      <label class="champ">Mot de passe<input id="c-mdp" type="password" autocomplete="current-password" maxlength="100"></label>
+      <button class="btn prim plein" id="c-connexion">Se connecter</button>
+      <button class="btn plein" id="c-creer">Créer mon compte</button>
+    </div>
+    <div class="carte" id="aide-install"><b>📲 Installer l'appli</b><div class="sous" id="aide-install-txt"></div></div>
+  </section>
+  <!-- liste des conversations -->
+  <section class="cache" id="p-convs">
+    <div style="padding:10px 12px"><select id="nouveau"><option value="">✏️ Nouveau message…</option></select></div>
+    <div id="convs"></div>
+  </section>
+  <!-- une conversation -->
+  <section class="cache" id="p-fil"><div id="fil"></div></section>
+  <!-- entraide -->
+  <section class="cache" id="p-entraide">
+    <div style="padding:10px 12px;display:flex;gap:8px"><input id="ea-cherche" placeholder="Rechercher (entreprise, ville…)" style="margin:0"><button class="btn" id="ea-ajout-btn">＋</button></div>
+    <div class="carte cache" id="ea-ajout" style="margin:0 12px 12px">
+      <b>Ajouter une entreprise à la liste commune</b>
+      <label class="champ">Entreprise *<input id="ea-ent"></label>
+      <label class="champ">Poste<input id="ea-poste"></label>
+      <label class="champ">Mail de recrutement<input id="ea-email" type="email" inputmode="email"></label>
+      <label class="champ">Ville<input id="ea-ville"></label>
+      <label class="champ">Lien de l'offre<input id="ea-lien" type="url" inputmode="url"></label>
+      <button class="btn prim plein" id="ea-envoyer">Partager avec tout le monde</button>
+    </div>
+    <div id="ea-info" class="sous" style="padding:0 16px 8px"></div>
+    <div id="ea-liste"></div>
+  </section>
+  <!-- compte -->
+  <section class="page cache" id="p-compte">
+    <div class="carte"><b id="moi"></b><div class="sous">Ton compte sert aussi sur l'appli du PC.</div>
+      <button class="btn plein" id="deconnexion">Se déconnecter</button></div>
+    <div class="carte"><b>📲 Installer sur l'écran d'accueil</b><div class="sous" id="aide-install-txt2"></div></div>
+    <div class="carte"><b>💻 Et sur PC ?</b><div class="sous">La version PC fait en plus : CV et lettres adaptés, IA, envoi des mails et suivi des réponses. Demande le dossier à l'organisateur.</div></div>
+  </section>
+  <div class="panneau cache" id="pan-stk"></div>
+  <div class="panneau cache" id="pan-gif"><input id="gif-lien" placeholder="Lien d'un GIF Giphy ou Tenor" inputmode="url" style="margin:0"><button class="btn prim plein" id="gif-ok">Envoyer le GIF</button>
+    <div class="sous">Sur giphy.com : appui long sur un GIF › « Copier l'adresse de l'image ».</div></div>
+  <div class="panneau cache" id="pan-offre"><div class="sous" style="margin-bottom:8px">Partager une entreprise de la liste commune :</div><input id="offre-cherche" placeholder="Rechercher…" style="margin:0 0 8px"><div id="offre-liste"></div></div>
+  <div class="saisie cache" id="saisie"><button class="outil" id="b-stk">😀</button><button class="outil" id="b-gif" style="font-size:13px;font-weight:800">GIF</button><button class="outil" id="b-offre">📎</button>
+    <textarea id="texte" rows="1" maxlength="3000" placeholder="Message…"></textarea><button class="btn prim" id="envoyer" style="padding:10px 14px">➤</button></div>
+</main>
+<nav>
+  <button data-onglet="convs" class="on"><b>💬</b>Messages<span class="badge cache" id="badge"></span></button>
+  <button data-onglet="entraide"><b>🤝</b>Entraide</button>
+  <button data-onglet="compte"><b>👤</b>Compte</button>
+</nav>
+<div id="toast"></div>
+<script>
+"use strict";
+// Même liste commune que l'appli PC (partage/groupe.json)
+const URL_LISTE = "https://script.google.com/macros/s/AKfycbzCP7OBO8SPXm_R0TegfmOfjNVSdNQtbqmAuUTP-s_aTV1Lbs7jmshjpHsJgs1Al9z0/exec";
+const CODE = "999999999";
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const echap=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(t,ms=3000){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),ms);}
+const essai=f=>async(...a)=>{try{return await f(...a);}catch(e){toast("⚠️ "+e.message,5000);}};
+
+let COMPTE=JSON.parse(localStorage.getItem("compte")||"null");   // {pseudo, mdp}
+let MSG={messages:[],pseudos:[],pseudo:""}, convActive="", onglet="convs", LISTE=[];
+
+async function appel(corps){let r;
+  try{r=await fetch(URL_LISTE,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...corps,code:CODE})});}
+  catch(e){throw new Error("Pas de connexion internet.");}
+  let d;try{d=await r.json();}catch(e){throw new Error("Réponse inattendue du serveur.");}
+  if(!d.ok)throw new Error(d.message||"Refusé.");return d;}
+async function messagerie(action,extra={}){if(!COMPTE)throw new Error("Connecte-toi d'abord.");
+  return appel({action,pseudo:COMPTE.pseudo,mdp:COMPTE.mdp,...extra});}
+
+// ---------------- navigation
+function montrer(id){["p-connexion","p-convs","p-fil","p-entraide","p-compte"].forEach(x=>$("#"+x).classList.toggle("cache",x!==id));
+  $("#saisie").classList.toggle("cache",id!=="p-fil");$$(".panneau").forEach(p=>p.classList.add("cache"));
+  $("#retour").classList.toggle("cache",id!=="p-fil");$("#tete-avatar").classList.toggle("cache",id!=="p-fil");}
+function aller(o){onglet=o;$$("nav [data-onglet]").forEach(b=>b.classList.toggle("on",b.dataset.onglet===o));
+  if(!COMPTE&&o!=="entraide"){$("#titre").textContent="Connexion";return montrer("p-connexion");}
+  if(o==="convs"){$("#titre").textContent="Messages";montrer("p-convs");dessinerConvs();}
+  if(o==="entraide"){$("#titre").textContent="Entraide";montrer("p-entraide");if(!LISTE.length)chargerListe();}
+  if(o==="compte"){$("#titre").textContent="Compte";montrer("p-compte");$("#moi").textContent="Connecté : "+(COMPTE?.pseudo||"");}}
+$$("nav [data-onglet]").forEach(b=>b.onclick=()=>aller(b.dataset.onglet));
+$("#retour").onclick=()=>aller("convs");
+
+// ---------------- connexion
+async function connexion(action){const pseudo=$("#c-pseudo").value.trim(),mdp=$("#c-mdp").value;
+  if(pseudo.length<3)return toast("Pseudo de 3 caractères minimum.");if(mdp.length<6)return toast("Mot de passe de 6 caractères minimum.");
+  const d=await appel({action,pseudo,mdp});COMPTE={pseudo:d.pseudo,mdp};localStorage.setItem("compte",JSON.stringify(COMPTE));
+  $("#c-mdp").value="";recevoir(d);aller("convs");toast(action==="inscrire"?"Compte créé ✓":"Connecté ✓");}
+$("#c-connexion").onclick=essai(()=>connexion("connexion"));
+$("#c-creer").onclick=essai(()=>connexion("inscrire"));
+$("#deconnexion").onclick=()=>{COMPTE=null;localStorage.removeItem("compte");aller("convs");};
+
+// ---------------- messages
+const initiales=p=>String(p||"?").trim().split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
+function vus(){try{return JSON.parse(localStorage.getItem("vus_"+MSG.pseudo)||"{}");}catch(e){return{};}}
+function conversations(){const c={};for(const m of MSG.messages){const a=m.de===MSG.pseudo?m.a:m.de;if(a)(c[a]=c[a]||[]).push(m);}
+  if(MSG.organisateur&&MSG.organisateur!==MSG.pseudo&&!c[MSG.organisateur])c[MSG.organisateur]=[];
+  if(convActive&&!c[convActive])c[convActive]=[];
+  return Object.entries(c).sort((a,b)=>String((b[1].at(-1)||{}).date||"").localeCompare(String((a[1].at(-1)||{}).date||"")));}
+const nonLus=(a,m)=>{const v=vus()[a]||"";return m.filter(x=>x.de!==MSG.pseudo&&x.date>v).length;};
+function recevoir(d){MSG=d;$("#nouveau").innerHTML='<option value="">✏️ Nouveau message…</option>'+(d.pseudos||[]).sort((a,b)=>a.localeCompare(b)).map(p=>`<option>${echap(p)}</option>`).join("");
+  const n=conversations().reduce((t,[a,m])=>t+nonLus(a,m),0);$("#badge").textContent=n;$("#badge").classList.toggle("cache",!n);
+  if(!$("#p-convs").classList.contains("cache"))dessinerConvs();if(!$("#p-fil").classList.contains("cache"))dessinerFil();}
+function apercu(t){t=String(t||"");if(t.startsWith("[[gif]]"))return"GIF";if(t.startsWith("[[sticker]]"))return t.slice(11);
+  if(t.startsWith("[[offre]]")){try{const o=JSON.parse(t.slice(9));return"📎 "+(o.Poste||"")+" · "+(o.Entreprise||"");}catch(e){return"📎 Offre";}}return t;}
+function dessinerConvs(){$("#convs").innerHTML=conversations().map(([a,m])=>{const der=m.at(-1),n=nonLus(a,m);
+  return `<div class="conv ${n?"nonlu":""}" data-conv="${echap(a)}"><div class="avatar">${echap(initiales(a))}</div><div style="min-width:0;flex:1"><div class="nom">${echap(a)}</div>
+    <div class="dernier">${der?echap((der.de===MSG.pseudo?"Vous : ":"")+apercu(der.texte)):"Dis bonjour 👋"}</div></div>${n?`<span class="pastille">${n}</span>`:""}</div>`;}).join("")
+  ||'<div class="page sous">Aucune conversation. Appuie sur « Nouveau message ».</div>';
+  $$("#convs [data-conv]").forEach(x=>x.onclick=()=>ouvrirConv(x.dataset.conv));}
+function ouvrirConv(a){convActive=a;$("#titre").textContent=a;$("#tete-avatar").textContent=initiales(a);montrer("p-fil");dessinerFil();}
+$("#nouveau").onchange=e=>{if(e.target.value)ouvrirConv(e.target.value);e.target.value="";};
+const GIF_OK=/^https:\/\/(media\d?\.giphy\.com|i\.giphy\.com|media\.tenor\.com|c\.tenor\.com)\//;
+function bulle(m){const c=m.de===MSG.pseudo?"moi":"lui",t=String(m.texte||"");
+  if(t.startsWith("[[sticker]]"))return `<div class="bulle ${c} sticker">${echap(t.slice(11))}</div>`;
+  if(t.startsWith("[[gif]]")&&GIF_OK.test(t.slice(7)))return `<div class="bulle ${c} media"><img class="gif" src="${echap(t.slice(7))}" alt="GIF" loading="lazy" referrerpolicy="no-referrer"></div>`;
+  if(t.startsWith("[[offre]]")){let o={};try{o=JSON.parse(t.slice(9));}catch(e){}
+    const lien=/^https?:\/\//.test(o.Lien||"")?`<a class="btn" style="margin-top:8px" href="${echap(o.Lien)}" target="_blank" rel="noopener">Voir l'offre</a>`:"";
+    return `<div class="bulle ${c} media"><div class="carte-offre"><div class="sous" style="margin:0">📎 Offre partagée</div><b>${echap(o.Poste||"Poste")}</b>
+      <div class="sous">${echap(o.Entreprise||"")}${o.Ville?" · "+echap(o.Ville):""}${o.Email?"<br>"+echap(o.Email):""}</div>${lien}</div></div>`;}
+  return `<div class="bulle ${c}">${echap(t)}</div>`;}
+function dessinerFil(){const msgs=MSG.messages.filter(m=>m.de===convActive||m.a===convActive);let jour="";
+  $("#fil").innerHTML=msgs.map(m=>{const j=String(m.date).slice(0,10);const s=j!==jour?`<div class="jour">${echap(j)}</div>`:"";jour=j;return s+bulle(m);}).join("")||'<div class="jour">Pas encore de message.</div>';
+  $("main").scrollTop=$("main").scrollHeight;
+  if(msgs.length){const v=vus();v[convActive]=msgs.at(-1).date;localStorage.setItem("vus_"+MSG.pseudo,JSON.stringify(v));}}
+async function ecrire(texte){if(!convActive)return;const b=$("#envoyer");b.disabled=true;
+  try{recevoir(await messagerie("ecrire",{texte,a:convActive}));$$(".panneau").forEach(p=>p.classList.add("cache"));}finally{b.disabled=false;}}
+$("#envoyer").onclick=essai(async()=>{const t=$("#texte").value.trim();if(!t)return;await ecrire(t);$("#texte").value="";$("#texte").style.height="auto";});
+$("#texte").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(120,e.target.scrollHeight)+"px";});
+const STK=["👍","😂","🔥","🙏","💪","🎉","😍","😎","🥳","😭","🤝","👏","✅","💼","📄","🚀","🍀","☕","😅","🤞","❤️","👀","💯","🫡"];
+$("#pan-stk").innerHTML=STK.map(x=>`<span class="stk" data-stk="${x}">${x}</span>`).join("");
+function basculer(id){$$(".panneau").forEach(p=>p.classList.toggle("cache",p.id!==id||!p.classList.contains("cache")));}
+$("#b-stk").onclick=()=>basculer("pan-stk");$("#b-gif").onclick=()=>basculer("pan-gif");
+$("#b-offre").onclick=()=>{basculer("pan-offre");if(!LISTE.length)chargerListe().then(dessinerOffres);else dessinerOffres();};
+$("#pan-stk").onclick=essai(async e=>{const x=e.target.closest("[data-stk]");if(x)await ecrire("[[sticker]]"+x.dataset.stk);});
+$("#gif-ok").onclick=essai(async()=>{const u=$("#gif-lien").value.trim();if(!GIF_OK.test(u))return toast("Colle un lien de GIF Giphy ou Tenor.");await ecrire("[[gif]]"+u);$("#gif-lien").value="";});
+function dessinerOffres(){const q=$("#offre-cherche").value.toLowerCase();
+  $("#offre-liste").innerHTML=LISTE.filter(l=>!q||Object.values(l).join(" ").toLowerCase().includes(q)).slice(0,40)
+    .map(l=>`<div class="ligne-ent" data-o='${echap(JSON.stringify(l))}'><b>${echap(l.Poste||l.Entreprise)}</b><span>${echap(l.Entreprise)}${l.Ville?" · "+echap(l.Ville):""}</span></div>`).join("")||'<div class="sous">Rien trouvé.</div>';}
+$("#offre-cherche").addEventListener("input",dessinerOffres);
+$("#offre-liste").onclick=essai(async e=>{const x=e.target.closest("[data-o]");if(!x)return;const l=JSON.parse(x.dataset.o);
+  await ecrire("[[offre]]"+JSON.stringify({Entreprise:l.Entreprise,Poste:l.Poste,Ville:l.Ville,Email:l.Email,Lien:/^https?:\/\//.test(l.Lien||"")?l.Lien:""}));});
+
+// ---------------- entraide (liste commune)
+const ALIAS={"entreprise":"Entreprise","nom de l'entreprise":"Entreprise","nom entreprise":"Entreprise","societe":"Entreprise","email":"Email","mail":"Email","e-mail":"Email",
+  "adresse mail":"Email","poste":"Poste","ville":"Ville","lien":"Lien","url":"Lien","contact":"Contact","nom contact":"Contact","nom du contact":"Contact","type":"Type","ajoute par":"Ajouté par","telephone":"Tél","tel":"Tél"};
+const norm=t=>String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/_/g," ").trim();
+async function chargerListe(){$("#ea-info").textContent="Chargement…";
+  try{const r=await fetch(URL_LISTE+"?code="+encodeURIComponent(CODE));const d=await r.json();if(!d.ok)throw new Error(d.message);
+    LISTE=(d.lignes||[]).map(l=>{const o={};for(const[k,v]of Object.entries(l)){const c=ALIAS[norm(k)];if(c&&!o[c])o[c]=String(v??"").trim();}return o;}).filter(o=>o.Entreprise||o.Email);
+    dessinerListe();}catch(e){$("#ea-info").textContent="⚠️ "+(e.message||"Liste injoignable");}}
+function dessinerListe(){const q=$("#ea-cherche").value.toLowerCase(),v=LISTE.filter(l=>!q||Object.values(l).join(" ").toLowerCase().includes(q));
+  $("#ea-info").textContent=`${v.length} entreprise(s)`+(v.length>300?" · 300 premières affichées":"");
+  $("#ea-liste").innerHTML=v.slice(0,300).map(l=>`<div class="ligne-ent"><b>${l.Lien&&/^https?:\/\//.test(l.Lien)?`<a href="${echap(l.Lien)}" target="_blank" rel="noopener">${echap(l.Entreprise)}</a>`:echap(l.Entreprise)}</b>
+    <span>${[l.Poste,l.Ville,l.Contact,l["Tél"]].filter(Boolean).map(echap).join(" · ")}</span>${l.Email?`<br><a href="mailto:${echap(l.Email)}" style="font-size:14px">${echap(l.Email)}</a>`:""}</div>`).join("");}
+$("#ea-cherche").addEventListener("input",dessinerListe);
+$("#ea-ajout-btn").onclick=()=>$("#ea-ajout").classList.toggle("cache");
+$("#ea-envoyer").onclick=essai(async()=>{const l={Entreprise:$("#ea-ent").value.trim(),Poste:$("#ea-poste").value.trim(),Email:$("#ea-email").value.trim(),Ville:$("#ea-ville").value.trim(),Lien:$("#ea-lien").value.trim()};
+  if(!l.Entreprise)return toast("Indique au moins l'entreprise.");
+  const d=await appel({pseudo:COMPTE?.pseudo||"mobile",lignes:[l]});toast(d.ajoutees?"🤝 Partagée, merci !":"Déjà dans la liste");
+  ["#ea-ent","#ea-poste","#ea-email","#ea-ville","#ea-lien"].forEach(x=>$(x).value="");$("#ea-ajout").classList.add("cache");chargerListe();});
+
+// ---------------- installation
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const installee=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+const aide=installee?"✅ Déjà installée.":ios?"Dans Safari : bouton Partager (carré avec flèche) › « Sur l'écran d'accueil ».":"Dans Chrome : menu ⋮ › « Installer l'application » (ou « Ajouter à l'écran d'accueil »).";
+$("#aide-install-txt").textContent=aide;$("#aide-install-txt2").textContent=aide;if(installee)$("#aide-install").classList.add("cache");
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+// ---------------- démarrage + nouveaux messages toutes les minutes
+async function rafraichir(){if(!COMPTE)return;try{recevoir(await messagerie("messages"));}catch(e){if(/incorrect/.test(e.message)){COMPTE=null;localStorage.removeItem("compte");aller("convs");}}}
+aller("convs");rafraichir();setInterval(()=>{if(document.visibilityState==="visible")rafraichir();},60000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")rafraichir();});
+</script>
+</body>
+</html>
